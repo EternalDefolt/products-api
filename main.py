@@ -38,3 +38,19 @@ def get_product(product_id: int):
     if product_id not in products_db:
         raise HTTPException(status_code=404, detail="Продукт не найден")
     return products_db[product_id]
+
+
+# полная замена продукта
+@app.put("/products/{product_id}")
+def update_product(product_id: int, product: ProductCreate):
+    if product_id not in products_db:
+        raise HTTPException(status_code=404, detail="Продукт не найден")
+
+    updated = {
+        "id": product_id,
+        "name": product.name,
+        "price": product.price,
+        "in_stock": product.in_stock,
+    }
+    products_db[product_id] = updated
+    return updated
