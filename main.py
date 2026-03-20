@@ -1,4 +1,5 @@
-from fastapi import FastAPI, HTTPException, status
+from typing import Optional
+from fastapi import FastAPI, HTTPException, Query, status
 from models import ProductCreate
 from database import products_db, next_id
 
@@ -26,10 +27,20 @@ def create_product(product: ProductCreate):
     return new_product
 
 
-# список всех продуктов
+# список продуктов с фильтрами по цене
 @app.get("/products")
-def get_products():
-    return list(products_db.values())
+def get_products(
+    min_price: Optional[int] = Query(None, ge=0),
+    max_price: Optional[int] = Query(None, ge=0),
+):
+    result = list(products_db.values())
+
+    if min_price is not None:
+        result = [p for p in result if p["price"] >= min_price]
+    if max_price is not None:
+        result = [p for p in result if p["price"] <= max_price]
+
+    return result
 
 
 # получение продукта по id
