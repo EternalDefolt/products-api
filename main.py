@@ -54,3 +54,11 @@ def update_product(product_id: int, product: ProductCreate):
     }
     products_db[product_id] = updated
     return updated
+
+
+# удаление продукта
+@app.delete("/products/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_product(product_id: int):
+    if product_id not in products_db:
+        raise HTTPException(status_code=404, detail="Продукт не найден")
+    del products_db[product_id]
