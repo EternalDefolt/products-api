@@ -1,6 +1,6 @@
 from typing import Optional
 from fastapi import FastAPI, HTTPException, Query, status
-from models import ProductCreate
+from models import ProductCreate, ProductResponse
 from database import products_db, next_id
 
 app = FastAPI(title="Products API")
@@ -12,7 +12,7 @@ def root():
 
 
 # создание продукта
-@app.post("/products", status_code=status.HTTP_201_CREATED)
+@app.post("/products", response_model=ProductResponse, status_code=status.HTTP_201_CREATED)
 def create_product(product: ProductCreate):
     global next_id
 
@@ -33,7 +33,7 @@ def create_product(product: ProductCreate):
 
 
 # список продуктов с фильтрами по цене
-@app.get("/products")
+@app.get("/products", response_model=list[ProductResponse])
 def get_products(
     min_price: Optional[int] = Query(None, ge=0),
     max_price: Optional[int] = Query(None, ge=0),
@@ -56,7 +56,7 @@ def get_products(
 
 
 # получение продукта по id
-@app.get("/products/{product_id}")
+@app.get("/products/{product_id}", response_model=ProductResponse)
 def get_product(product_id: int):
     if product_id not in products_db:
         raise HTTPException(status_code=404, detail="Продукт не найден")
@@ -64,7 +64,7 @@ def get_product(product_id: int):
 
 
 # полная замена продукта
-@app.put("/products/{product_id}")
+@app.put("/products/{product_id}", response_model=ProductResponse)
 def update_product(product_id: int, product: ProductCreate):
     if product_id not in products_db:
         raise HTTPException(status_code=404, detail="Продукт не найден")
