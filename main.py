@@ -30,3 +30,11 @@ def create_product(product: ProductCreate):
 @app.get("/products")
 def get_products():
     return list(products_db.values())
+
+
+# получение продукта по id
+@app.get("/products/{product_id}")
+def get_product(product_id: int):
+    if product_id not in products_db:
+        raise HTTPException(status_code=404, detail="Продукт не найден")
+    return products_db[product_id]
