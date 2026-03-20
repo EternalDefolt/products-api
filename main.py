@@ -24,3 +24,9 @@ def create_product(product: ProductCreate):
     products_db[next_id] = new_product
     next_id += 1
     return new_product
+
+
+# список всех продуктов
+@app.get("/products")
+def get_products():
+    return list(products_db.values())
