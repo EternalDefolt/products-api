@@ -1,4 +1,6 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, status
+from models import ProductCreate
+from database import products_db, next_id
 
 app = FastAPI(title="Products API")
 
@@ -6,3 +8,19 @@ app = FastAPI(title="Products API")
 @app.get("/")
 def root():
     return {"message": "Products API is running"}
+
+
+# создание продукта
+@app.post("/products", status_code=status.HTTP_201_CREATED)
+def create_product(product: ProductCreate):
+    global next_id
+
+    new_product = {
+        "id": next_id,
+        "name": product.name,
+        "price": product.price,
+        "in_stock": product.in_stock,
+    }
+    products_db[next_id] = new_product
+    next_id += 1
+    return new_product
