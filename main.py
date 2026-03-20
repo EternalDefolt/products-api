@@ -34,6 +34,10 @@ def get_products(
     max_price: Optional[int] = Query(None, ge=0),
     in_stock: Optional[bool] = Query(None),
 ):
+    # min_price не может быть больше max_price
+    if min_price is not None and max_price is not None and min_price > max_price:
+        raise HTTPException(status_code=400, detail="min_price не может быть больше max_price")
+
     result = list(products_db.values())
 
     if min_price is not None:
