@@ -32,6 +32,7 @@ def create_product(product: ProductCreate):
 def get_products(
     min_price: Optional[int] = Query(None, ge=0),
     max_price: Optional[int] = Query(None, ge=0),
+    in_stock: Optional[bool] = Query(None),
 ):
     result = list(products_db.values())
 
@@ -39,6 +40,8 @@ def get_products(
         result = [p for p in result if p["price"] >= min_price]
     if max_price is not None:
         result = [p for p in result if p["price"] <= max_price]
+    if in_stock is not None:
+        result = [p for p in result if p["in_stock"] == in_stock]
 
     return result
 
