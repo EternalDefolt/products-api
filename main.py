@@ -69,6 +69,11 @@ def update_product(product_id: int, product: ProductCreate):
     if product_id not in products_db:
         raise HTTPException(status_code=404, detail="Продукт не найден")
 
+    # проверяем уникальность имени (исключая текущий продукт)
+    for pid, p in products_db.items():
+        if p["name"] == product.name and pid != product_id:
+            raise HTTPException(status_code=400, detail="Продукт с таким именем уже существует")
+
     updated = {
         "id": product_id,
         "name": product.name,
