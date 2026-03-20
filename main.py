@@ -16,6 +16,11 @@ def root():
 def create_product(product: ProductCreate):
     global next_id
 
+    # проверяем что имя уникальное
+    for p in products_db.values():
+        if p["name"] == product.name:
+            raise HTTPException(status_code=400, detail="Продукт с таким именем уже существует")
+
     new_product = {
         "id": next_id,
         "name": product.name,
